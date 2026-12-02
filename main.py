@@ -49,14 +49,12 @@ for week_offset in [0, 7]:
             continue
         seen_ids.add(p["id"])
 
-        # Ausgefallene Stunden überspringen
-        if p.get("cellState") == "CANCEL":
-            continue
+        is_cancelled = p.get("cellState") == "CANCEL"
 
         # Prüfen, ob die Stunde wirklich für das persönliche Schülerprofil gedacht ist
         # (Stunden, die nur an der allgemeinen Klasse hängen, haben oft kein student-Element oder specific student-tags)
         el_types = [el["type"] for el in p.get("elements", [])]
-        
+
         date_str = str(p["date"])
         start_str = f"{p['startTime']:04d}"
         end_str = f"{p['endTime']:04d}"
@@ -84,6 +82,8 @@ for week_offset in [0, 7]:
         title = ", ".join(subjects) if subjects else (p.get("lessonText") or p.get("substText") or "Veranstaltung")
         if p.get("cellState") == "SUBSTITUTION":
             title = f"Vertretung: {title}"
+        elif is_cancelled:
+            title = f"Entfällt: {title}"
 
         e = Event()
         e.name = title
