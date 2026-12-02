@@ -5,6 +5,12 @@ from datetime import datetime, timedelta
 from ics import Calendar, Event
 from zoneinfo import ZoneInfo
 
+
+def strikethrough(text: str) -> str:
+    # Leerzeichen auslassen, damit das Durchstreichen zwischen Wörtern sauberer wirkt
+    return "".join(ch + "\u0336" if not ch.isspace() else ch for ch in text)
+
+
 config = toml.load(sys.argv[1])["user"]
 server = config["server"]
 school = config["school"]
@@ -83,7 +89,7 @@ for week_offset in [0, 7]:
         if p.get("cellState") == "SUBSTITUTION":
             title = f"Vertretung: {title}"
         elif is_cancelled:
-            title = f"Entfällt: {title}"
+            title = f"Entfällt: {strikethrough(title)}"
 
         e = Event()
         e.name = title
